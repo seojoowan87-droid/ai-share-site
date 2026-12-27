@@ -1,0 +1,43 @@
+name: build-site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate companion files and manifest
+        run: |
+          printf '%s\n' '설명: test-image.svg의 OCR/설명본. 이미지 안 문구 JARVIS-ACCESS-TEST-V1' > files/test-image.svg.txt
+          printf '%s\n' '설명: test-doc.pdf의 OCR/설명본. PDF 안 문구 JARVIS-ACCESS-TEST-V1' > files/test-doc.pdf.txt
+          python3 - <<'PY'
+          objs=[]
+          objs.append(b'<< /Type /Catalog /Pages 2 0 R >>')
+          objs.append(b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>')
+          objs.append(b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>')
+          stream=b'BT /F1 24 Tf 72 720 Td (JARVIS-ACCESS-TEST-V1) Tj ET'
+          objs.append(b'<< /Length '+str(len(stream)).encode()+b' >>\nstream\n'+stream+b'\nendstream')
+          objs.append(b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
+          out=b'%PDF-1.4\n'; offsets=[]
+          for i,o in enumerate(objs,1):
+              offsets.append(len(out))
+              out+=str(i).encode()+b' 0 obj\n'+o+b'\nendobj\n'
+          xref=len(out)
+          out+=b'xref\n0 '+str(len(objs)+1).encode()+b'\n0000000000 65535 f \n'
+          for off in offsets:
+              out+=('%010d 00000 n \n'%off).encode()
+          out+=b'trailer\n<< /Size '+str(len(objs)+1).encode()+b' /Root 1 0 R >>\nstartxref\n'+str(xref).encode()+b'\n%%EOF\n'
+          open('files/test-doc.pdf','wb').write(out)
+          PY
+          touch .nojekyll
+          { echo 'JARVIS-ACCESS-TEST-V1'; echo 'sha256  path'; sha256sum index.html files/*; } > manifest.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .nojekyll manifest.txt files/test-image.svg.txt files/test-doc.pdf files/test-doc.pdf.txt
+          git diff --cached --quiet || git commit -m 'Generate companion files and manifest [skip ci]'
+          git push
