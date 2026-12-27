@@ -1,0 +1,1 @@
+설명: test-image.svg의 OCR/설명본. 이미지 안 문구 JARVIS-ACCESS-TEST-V1

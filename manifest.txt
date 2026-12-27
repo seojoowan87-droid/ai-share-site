@@ -1,0 +1,9 @@
+JARVIS-ACCESS-TEST-V1
+sha256  path
+5692613100a02662a198f388d81f53ee781bbd575d8187358e96af1162d8e74f  index.html
+c3e511d8faf6bd5e992b97c528c0e020089bcd93902ced9342ba0dbc23d4f057  files/test-doc.pdf
+3b7890be8edaa2d69778aa2586b6427bc1332bbdf1b70aac8786b8daa14be351  files/test-doc.pdf.txt
+33f76e147c52d5da9c5471e1dfeb2a25dc4af694b2e0e1796d07c45f395aafe8  files/test-image.svg
+9d03eb3350f9c33cec979d97f742a045ad3279c3a7c26efb0fe948317c9224fd  files/test-image.svg.txt
+704ef92e82f8154c978674f7fed9757d8f7d8596b953c26a856dc4b0f579ae8a  files/test-note.txt
+5551820754d0434b90ad4f5c644e2029400ce95fcba88b3a1a0bce1f47130523  files/test-note.txt.txt
